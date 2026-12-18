@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spesa – invito alla lista</title>
+<meta name="description" content="Entra nella lista della spesa condivisa con l'app Spesa.">
+<meta property="og:title" content="Ti hanno invitato in una lista della spesa">
+<meta property="og:description" content="Tocca per aprire l'app Spesa ed entrare nel gruppo.">
+<meta name="theme-color" content="#1F6B3A">
+<style>
+:root{--g:#1F6B3A;--g2:#C9EBD3;--r:#D93B27;--bg:#F6F8F5;--ink:#14201A;--mut:#5D6B63;--card:#fff}
+@media(prefers-color-scheme:dark){:root{--g:#8DD6A3;--g2:#1F5A33;--bg:#0E1511;--ink:#EEF4EF;--mut:#9DB0A4;--card:#161F19}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+header{background:#1F6B3A;color:#fff;padding:calc(env(safe-area-inset-top) + 40px) 24px 56px;text-align:center}
+.logo{width:84px;height:84px;border-radius:50%;background:#fff;display:grid;place-items:center;margin:0 auto 18px}
+h1{font-size:30px;line-height:1.15;margin:0 0 8px}
+header p{margin:0;opacity:.9}
+main{flex:1;max-width:460px;width:100%;margin:-32px auto 0;padding:0 16px 32px}
+.card{background:var(--card);border-radius:24px;padding:22px;box-shadow:0 6px 24px rgba(0,0,0,.08);margin-bottom:14px}
+.code{font-size:34px;font-weight:800;letter-spacing:8px;color:var(--g);text-align:center;margin:4px 0 14px}
+a.btn,button.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;border:0;border-radius:18px;background:#1F6B3A;color:#fff;font:600 18px system-ui,sans-serif;text-decoration:none;cursor:pointer}
+a.btn.alt{background:var(--g2);color:var(--ink)}
+.steps{margin:0;padding-left:22px;color:var(--mut)}
+.steps li{margin:6px 0}
+h2{font-size:19px;margin:0 0 10px}
+.mut{color:var(--mut);font-size:15px}
+#ok{display:none;color:var(--g);font-weight:600;text-align:center;margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <svg width="54" height="54" viewBox="0 0 108 108" aria-hidden="true"><path d="M42 47 50 33M66 47 58 33" stroke="#1F6B3A" stroke-width="4.5" stroke-linecap="round"/><path fill="#1F6B3A" d="M31 46h46q2 0 1.6 2l-5.1 23q-.7 4-4.5 4H39q-3.8 0-4.5-4l-5.1-23Q29 46 31 46z"/><circle cx="54" cy="60" r="6" fill="#E5432F"/></svg>
+  </div>
+  <h1 id="title">Spesa di casa</h1>
+  <p id="sub">La lista della spesa condivisa</p>
+</header>
+<main>
+  <section class="card" id="invite" hidden>
+    <h2>Il codice del gruppo</h2>
+    <div class="code" id="code"></div>
+    <a class="btn" id="open" href="#">Apri Spesa ed entra</a>
+    <button class="btn alt" id="copy" style="margin-top:10px">Copia il codice</button>
+    <div id="ok">Codice copiato</div>
+  </section>
+  <section class="card" id="scarica">
+    <h2>Non hai ancora l'app?</h2>
+    <ol class="steps">
+      <li>Scarica <b>Spesa.apk</b> qui sotto e aprila.</li>
+      <li>Se Android lo chiede, consenti l'installazione da questa fonte.</li>
+      <li>Torna a questo messaggio e tocca di nuovo il link: entri direttamente nel gruppo.</li>
+    </ol>
+    <p style="margin:16px 0 0"><a class="btn" href="https://github.com/TSD-SERVIZI/spesa-invito/releases/latest/download/Spesa.apk">Scarica Spesa.apk</a></p>
+    <p class="mut" id="ver" style="margin:10px 0 0;text-align:center"></p>
+  </section>
+  <p class="mut" style="text-align:center">Solo per Android · l'accesso avviene con l'account Google</p>
+</main>
+<script>
+{
+  const p = new URLSearchParams(location.search);
+  const c = (p.get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  if (c.length === 6) {
+    document.getElementById('invite').hidden = false;
+    document.getElementById('code').textContent = c;
+    document.getElementById('title').textContent = 'Ti hanno invitato nella loro lista';
+    document.getElementById('sub').textContent = "Apri l'app Spesa per entrare nel gruppo";
+    const fallback = location.origin + location.pathname + '?c=' + c + '#scarica';
+    document.getElementById('open').href =
+      'intent://join?c=' + c + '#Intent;scheme=spesa;package=it.tsd.spesa;S.browser_fallback_url=' +
+      encodeURIComponent(fallback) + ';end';
+    document.getElementById('copy').onclick = async () => {
+      try { await navigator.clipboard.writeText('Codice: ' + c); document.getElementById('ok').style.display = 'block'; } catch (e) {}
+    };
+  }
+  fetch('version.json', {cache: 'no-store'}).then(r => r.json()).then(v => {
+    document.getElementById('ver').textContent = 'Versione ' + v.versionName;
+  }).catch(() => {});
+}
+</script>
+</body>
+</html>
